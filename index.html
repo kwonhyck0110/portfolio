@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  index.html — 포트폴리오의 "뼈대(구조)"를 담당하는 파일
+  ------------------------------------------------------------
+  - HTML  = 무엇이 있는지 (구조, 내용)
+  - CSS   = 어떻게 보이는지 (색, 크기, 배치)  → css/style.css
+  - JS    = 어떻게 움직이는지 (클릭, 스크롤 등) → js/main.js
+
+  시맨틱 태그란?
+  <div>만 쓰면 "그냥 상자"라서 의미가 없다.
+  <header>, <nav>, <main>, <section>, <article>, <footer> 처럼
+  "이름만 봐도 역할을 알 수 있는 태그"를 쓰면
+   1) 코드를 읽는 사람이 구조를 바로 이해하고
+   2) 스크린리더(시각장애인용 프로그램)가 페이지를 잘 읽어주고
+   3) 검색엔진(구글 등)이 내용을 더 잘 파악한다.
+  ============================================================
+-->
+<html lang="ko">
+<head>
+  <!-- 한글이 깨지지 않도록 문자 인코딩을 UTF-8로 지정 -->
+  <meta charset="UTF-8" />
+  <!-- 모바일에서 화면 너비에 맞춰 보이게 하는 설정 (반응형의 필수!) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="전기공학도 권혁의 포트폴리오 — 전력 제어 × 차량용 반도체" />
+  <title>권혁 | Portfolio</title>
+
+  <!-- 탭에 보이는 작은 아이콘 -->
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+
+  <!-- Google Fonts (허용된 외부 리소스): 한글 폰트 Noto Sans KR + 코드용 JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- 외부 스타일시트 연결: 모든 디자인은 이 파일 하나에 있다 -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!--
+    JavaScript 연결 + defer 속성
+    defer = "HTML을 끝까지 다 읽은 다음에 JS를 실행해줘"
+    → JS가 실행될 때 이미 모든 HTML 요소가 존재하므로
+      querySelector로 요소를 찾지 못하는 문제가 생기지 않는다.
+  -->
+  <script src="js/main.js" defer></script>
+</head>
+
+<body>
+  <!-- ======================== HEADER ========================
+       페이지 맨 위 영역. 로고 + 메뉴(nav) + 다크모드 버튼
+       CSS에서 Flexbox로 "로고 왼쪽, 메뉴 오른쪽" 배치 -->
+  <header class="header" id="header">
+    <div class="header__inner container">
+      <!-- 로고: 클릭하면 맨 위(#hero)로 이동 -->
+      <a href="#hero" class="logo" aria-label="맨 위로 이동">
+        <span class="logo__bolt" aria-hidden="true">⚡</span>KWON<span class="logo__dot">.</span>
+      </a>
+
+      <!-- nav = 내비게이션(메뉴)이라는 의미의 시맨틱 태그 -->
+      <nav class="nav" id="nav" aria-label="주 메뉴">
+        <ul class="nav__list">
+          <!-- href="#about" → id가 about인 요소로 이동하는 "앵커 링크" -->
+          <li><a href="#about" class="nav__link">About</a></li>
+          <li><a href="#skills" class="nav__link">Skills</a></li>
+          <li><a href="#projects" class="nav__link">Projects</a></li>
+          <li><a href="#contact" class="nav__link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <!-- 다크모드 토글 버튼. onclick을 쓰지 않고, JS에서 addEventListener로 연결한다 -->
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="다크 모드 전환">
+          <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+        </button>
+
+        <!-- 햄버거 버튼 (모바일에서만 보임). 줄 3개 = span 3개 -->
+        <button type="button" class="hamburger" id="hamburger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- main = 이 페이지의 "핵심 내용"이라는 뜻. 페이지당 1개만 사용 -->
+  <main>
+    <!-- ======================== HERO ========================
+         첫 화면. 인사말 + CTA(행동 유도) 버튼 -->
+    <section class="hero" id="hero">
+      <div class="hero__grid-bg" aria-hidden="true"></div>
+      <div class="container hero__content">
+        <p class="hero__eyebrow mono">// Electrical Engineering · Future Mobility</p>
+        <h1 class="hero__title">
+          안녕하세요,<br />
+          <span class="hero__name">권혁</span>입니다.
+        </h1>
+        <!-- 타이핑 효과(보너스)가 들어갈 자리. 글자는 JS가 한 글자씩 채운다 -->
+        <p class="hero__typing mono">
+          <span class="hero__prompt" aria-hidden="true">&gt;</span>
+          <span id="typingText"></span><span class="cursor" aria-hidden="true">_</span>
+        </p>
+        <div class="hero__buttons">
+          <!-- CTA 버튼 2개. 앵커 링크라서 클릭 시 해당 섹션으로 이동 -->
+          <a href="#projects" class="btn btn--primary">View Projects</a>
+          <a href="#contact" class="btn btn--ghost">Contact</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== ABOUT ======================== -->
+    <!-- class="reveal" : 스크롤해서 화면에 들어오면 나타나는 애니메이션 대상 -->
+    <section class="section about reveal" id="about">
+      <div class="container">
+        <h2 class="section__title"><span class="mono">01.</span> About Me</h2>
+        <div class="about__wrap">
+          <!-- figure = 이미지 + 설명을 묶는 시맨틱 태그 -->
+          <figure class="about__photo">
+            <!-- alt = 이미지가 안 보일 때 대신 읽히는 설명. 반드시 "의미 있게" 작성 -->
+            <img src="images/profile.svg" alt="권혁 프로필 일러스트 — 번개 모양 배지를 단 아바타" width="240" height="240" />
+          </figure>
+          <div class="about__text">
+            <p>
+              전력 제어와 차량용 반도체를 함께 이해하는 엔지니어를 목표로 공부하고 있는
+              <strong>전기공학과 학생 권혁</strong>입니다.
+            </p>
+            <p>
+              <strong>미래자동차학</strong>을 부전공하며 e-모빌리티와 모터 제어를 배우고,
+              <strong>반도체 제조 MD 과정</strong>에서 패키징과 공정공학을 익히고 있습니다.
+              전기기사·전기공사기사 자격증도 준비 중입니다.
+            </p>
+            <p>
+              최근에는 "필요한 도구는 직접 만든다"는 생각으로 웹 개발을 시작했습니다.
+              이 사이트도 프레임워크 없이 HTML·CSS·JavaScript만으로 만들었습니다.
+            </p>
+            <!-- 간단한 정보 목록. dl(정의 목록) = 이름-값 쌍을 나타내는 태그 -->
+            <dl class="about__facts">
+              <div><dt>전공</dt><dd>전기공학</dd></div>
+              <div><dt>부전공</dt><dd>미래자동차학</dd></div>
+              <div><dt>관심 분야</dt><dd>모터 제어 · 전력전자 · 차량용 반도체</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== SKILLS ======================== -->
+    <section class="section skills reveal" id="skills">
+      <div class="container">
+        <h2 class="section__title"><span class="mono">02.</span> Skills</h2>
+        <!-- 기술을 카테고리별 article(독립적인 내용 덩어리)로 나눔 -->
+        <div class="skills__grid">
+          <article class="skill-card">
+            <h3 class="skill-card__title">⚡ 전기 · 전력</h3>
+            <ul class="tag-list">
+              <li class="tag">회로이론</li>
+              <li class="tag">전력전자</li>
+              <li class="tag">전기기기</li>
+              <li class="tag">전기기사 준비</li>
+            </ul>
+          </article>
+          <article class="skill-card">
+            <h3 class="skill-card__title">🚗 모빌리티</h3>
+            <ul class="tag-list">
+              <li class="tag">e-모빌리티</li>
+              <li class="tag">모터 제어</li>
+              <li class="tag">배터리 시스템</li>
+            </ul>
+          </article>
+          <article class="skill-card">
+            <h3 class="skill-card__title">🔬 반도체</h3>
+            <ul class="tag-list">
+              <li class="tag">공정공학</li>
+              <li class="tag">패키징</li>
+              <li class="tag">차량용 반도체</li>
+            </ul>
+          </article>
+          <article class="skill-card">
+            <h3 class="skill-card__title">💻 웹 개발</h3>
+            <ul class="tag-list">
+              <li class="tag">HTML</li>
+              <li class="tag">CSS</li>
+              <li class="tag">JavaScript</li>
+              <li class="tag">Git / GitHub</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== PROJECTS ========================
+         GitHub API에서 받아온 저장소 카드가 들어가는 곳.
+         처음엔 비어 있고, JS가 상태(로딩/성공/에러/빈 상태)에 따라 내용을 채운다. -->
+    <section class="section projects reveal" id="projects">
+      <div class="container">
+        <h2 class="section__title"><span class="mono">03.</span> Projects</h2>
+        <p class="section__desc">GitHub 저장소를 API로 실시간으로 불러옵니다.</p>
+
+        <!-- 언어별 필터 버튼이 들어갈 자리 (보너스). 버튼은 JS가 데이터를 보고 만든다 -->
+        <div class="filter" id="filter" role="group" aria-label="언어별 필터"></div>
+
+        <!-- 상태 메시지 영역 (로딩/에러/빈 상태). aria-live: 내용이 바뀌면 스크린리더가 읽어줌 -->
+        <div class="status" id="projectStatus" aria-live="polite"></div>
+
+        <!-- 카드 목록. CSS Grid(auto-fit + minmax)로 화면 크기에 맞게 자동 배치 -->
+        <div class="projects__grid" id="projectList"></div>
+      </div>
+    </section>
+
+    <!-- ======================== CONTACT ======================== -->
+    <section class="section contact reveal" id="contact">
+      <div class="container">
+        <h2 class="section__title"><span class="mono">04.</span> Contact</h2>
+        <p class="section__desc">궁금한 점이나 함께하고 싶은 일이 있다면 편하게 남겨주세요.</p>
+
+        <!--
+          novalidate : 브라우저 기본 검사(말풍선)를 끄고, 우리가 JS로 직접 검사한다.
+          label의 for 값 == input의 id 값  → 둘이 연결된다.
+          (라벨을 클릭하면 입력칸에 커서가 가고, 스크린리더도 이름을 읽어준다)
+        -->
+        <form class="form" id="contactForm" novalidate>
+          <div class="form__group">
+            <label for="name" class="form__label">이름</label>
+            <input type="text" id="name" name="name" class="form__input" placeholder="홍길동" autocomplete="name" />
+            <!-- 에러 메시지가 표시될 자리 (입력칸 바로 아래) -->
+            <p class="form__error" id="nameError" aria-live="polite"></p>
+          </div>
+
+          <div class="form__group">
+            <label for="email" class="form__label">이메일</label>
+            <input type="email" id="email" name="email" class="form__input" placeholder="you@example.com" autocomplete="email" />
+            <p class="form__error" id="emailError" aria-live="polite"></p>
+          </div>
+
+          <div class="form__group">
+            <label for="message" class="form__label">메시지</label>
+            <textarea id="message" name="message" class="form__input form__textarea" rows="5" placeholder="내용을 입력해주세요"></textarea>
+            <p class="form__error" id="messageError" aria-live="polite"></p>
+          </div>
+
+          <button type="submit" class="btn btn--primary form__submit">Send</button>
+          <!-- 제출 성공 메시지가 표시될 자리 -->
+          <p class="form__success" id="formSuccess" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <!-- 연도는 JS가 자동으로 넣는다 (매년 고칠 필요 없음) -->
+      <p>&copy; <span id="year">2026</span> 권혁. All rights reserved.</p>
+      <ul class="footer__social">
+        <!-- target="_blank" : 새 탭에서 열기 / rel="noopener" : 보안 설정 -->
+        <li><a href="https://github.com/" id="githubLink" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- 스크롤 탑 버튼: 300px 이상 스크롤하면 나타남 -->
+  <button type="button" class="scroll-top" id="scrollTop" aria-label="맨 위로 이동">↑</button>
+</body>
+</html>

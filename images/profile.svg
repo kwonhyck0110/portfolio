@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="권혁 프로필 일러스트">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f4bd8"/><stop offset="1" stop-color="#5b8cff"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="240" height="240" fill="url(#bg)"/>
+  <rect width="240" height="240" fill="url(#grid)"/>
+  <circle cx="120" cy="96" r="42" fill="#f5f3ee"/>
+  <path d="M40 240c4-52 38-84 80-84s76 32 80 84z" fill="#f5f3ee"/>
+  <circle cx="176" cy="178" r="24" fill="#f2b705" stroke="#1b1f2a" stroke-width="3"/>
+  <path d="M180 160l-14 20h10l-4 16 14-21h-10z" fill="#1b1f2a"/>
+</svg>
