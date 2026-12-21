@@ -154,6 +154,23 @@ portfolio/
 ```
 작은 화면을 먼저 만들면 꼭 필요한 것만 남기게 되고, 큰 화면에서는 "추가"만 하면 돼서 코드가 단순해집니다.
 
+#### 모바일 퍼스트가 성능 면에서 더 효율적인 이유
+
+1. **성능이 가장 약한 기기가 가장 적은 일을 한다.**
+   브라우저는 CSS 파일을 다운로드한 뒤 "지금 화면에 해당하는 규칙만" 적용합니다. 폰(768px 미만)에서는 `@media (min-width: 768px)`, `(min-width: 1024px)` 안의 규칙이 **아예 적용되지 않으므로**, 폰은 기본 스타일만 계산하면 됩니다. CPU·배터리가 약한 폰이 가장 단순한 스타일 계산을 하고, 추가 규칙(가로 메뉴, 2열·4열 그리드, 큰 글씨)은 여유 있는 큰 화면만 계산합니다.
+2. **"되돌리는(덮어쓰는) 코드"가 없어서 CSS가 가볍다.**
+   데스크톱 퍼스트로 만들면 폰에서 `display: none`, `flex-direction: column`, `grid-template-columns: 1fr`처럼 **데스크톱 스타일을 취소하는 규칙**이 필요합니다. 그러면 폰은 데스크톱 규칙과 취소 규칙을 둘 다 계산하게 됩니다. 모바일 퍼스트에서는 큰 화면에 기능을 "추가"만 하므로 중복 선언이 줄고 파일도 작아집니다.
+   - 예: 내 코드의 `.skills__grid`는 기본 `1fr`(1열) → 768px에서 `repeat(2, 1fr)` → 1024px에서 `repeat(4, 1fr)`로 **추가만** 합니다.
+3. **느린 모바일 네트워크에서 먼저 필요한 것만 그린다.**
+   이 사이트에서 모바일 기본 상태에 들어 있는 것들:
+   - 이미지: `img { max-width: 100%; }`로 화면 폭을 넘지 않음
+   - 메뉴: `transform: translateX(100%)`로 숨겨 둠 (transform은 레이아웃을 다시 계산하지 않아 애니메이션이 부드러움)
+   - 웹폰트: `display=swap`으로 폰트가 늦게 와도 글자가 먼저 보임
+   모바일 사용자는 데이터·속도 제약이 크기 때문에, 처음부터 가벼운 상태를 기준으로 잡는 것이 체감 속도에 유리합니다.
+4. **사용자 대부분이 모바일이다.** 가장 많이 쓰는 환경을 "기본값"으로 최적화하는 것이 전체 사용자 경험에 이득입니다.
+
+> 정리: 데스크톱 퍼스트 = "큰 것을 만들고 폰에서 빼기"(폰이 일을 더 함) / 모바일 퍼스트 = "작은 것을 만들고 큰 화면에서 더하기"(폰이 일을 덜 함)
+
 ### CSS 변수와 다크 모드
 
 ```css
@@ -161,7 +178,38 @@ portfolio/
 [data-theme="dark"] { --color-bg: #0d1117; --color-text: #e6e9ef; }
 body { background-color: var(--color-bg); }
 ```
-모든 요소가 색을 직접 쓰지 않고 **변수만** 씁니다. 그래서 JS가 `<html data-theme="dark">`로 속성 하나만 바꾸면 변수 값이 통째로 바뀌어 사이트 전체 색이 바뀝니다.
+모든 요소가 색을 직접 쓰지 않고 **변수만** 씁니다. 그래서 `<html>`의 상태 하나만 바꾸면 변수 값이 통째로 바뀌어 사이트 전체 색이 바뀝니다.
+
+#### 테마 전환 = 클래스 토글 방식
+
+테마는 `<html>` 태그에 **`dark-mode` 클래스를 붙였다 뗐다** 하는 방식으로 전환합니다.
+
+```js
+// js/main.js — renderTheme()
+const isDark = theme === 'dark';
+root.classList.toggle('dark-mode', isDark); // true면 클래스 추가, false면 제거
+root.setAttribute('data-theme', theme);     // 과제 요구사항(data-theme)도 함께 맞춤
+```
+
+```css
+/* css/style.css */
+.dark-mode,
+[data-theme="dark"] {
+  --color-bg: #0d1117;
+  --color-text: #e6e9ef;
+  /* ... */
+}
+```
+
+| 순서 | 일어나는 일 |
+| --- | --- |
+| 1 | 토글 버튼 click |
+| 2 | 상태 `theme`가 `'light'` → `'dark'`로 바뀜 + `localStorage`에 저장 |
+| 3 | `renderTheme()`이 `classList.toggle('dark-mode', true)` 실행 → `<html class="dark-mode">` |
+| 4 | CSS `.dark-mode` 규칙이 변수를 덮어씀 → `var(--color-bg)`를 쓰는 모든 요소의 색이 바뀜 |
+| 5 | 새로고침 → `getInitialTheme()`이 저장값을 읽어 다시 `classList.toggle` → 다크 모드 유지 |
+
+**왜 클래스로 전환하나?** JS에서 `element.style.backgroundColor = '...'`처럼 색을 하나하나 바꾸면 요소마다 코드를 써야 하고 인라인 스타일이 생깁니다. 클래스 하나만 바꾸면 **"어떻게 보일지"는 CSS가, "언제 바꿀지"는 JS가** 맡게 되어 역할이 깔끔하게 나뉩니다. 햄버거 메뉴(`.active`), 헤더(`.scrolled`), 스크롤 탑 버튼(`.show`)도 모두 같은 클래스 토글 방식입니다.
 
 ## 3. querySelector → addEventListener 흐름
 
@@ -180,6 +228,36 @@ const toggleMenu = () => {
 ```
 
 - **왜 `onclick` 대신 `addEventListener`?** HTML(구조)과 JS(동작)를 분리할 수 있고, 한 요소에 여러 이벤트를 걸 수 있기 때문입니다.
+
+#### 이벤트 리스너는 "한 번만" 등록한다 (중복 등록 방지)
+
+`addEventListener`는 **호출할 때마다 리스너를 하나씩 더 쌓습니다.** 같은 함수를 두 번 등록하면 클릭 한 번에 함수가 두 번 실행될 수 있습니다.
+
+```js
+// ❌ 잘못된 예: 화면을 다시 그릴 때마다 등록
+const renderProjects = () => {
+  projectList.innerHTML = ...;
+  filterBox.addEventListener('click', onFilter); // render될 때마다 리스너가 1개씩 쌓임
+};
+// 필터를 3번 바꾸면 → 리스너 3개 → 다음 클릭 1번에 onFilter가 3번 실행되는 버그
+```
+
+```js
+// ✅ 내 코드: 페이지 시작 시 딱 1번만 등록 (render 함수 밖)
+filterBox.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter__btn');
+  if (!button) return;
+  setProjectState({ filter: button.dataset.lang });
+});
+```
+
+내가 지킨 규칙:
+1. **모든 `addEventListener`는 파일 최상단 흐름에서 1번만 실행**됩니다. `renderTheme()`, `renderProjects()`, `renderFieldError()` 같은 렌더 함수 안에는 리스너 등록이 하나도 없습니다. 렌더 함수는 몇 번이 실행돼도 화면만 다시 그립니다.
+2. **다시 그려지는 버튼(필터 버튼, 재시도 버튼)에는 직접 등록하지 않습니다.** `innerHTML`로 버튼을 새로 만들면 예전 버튼에 걸었던 리스너는 버려지고, 새 버튼마다 또 등록해야 해서 중복이 생기기 쉽습니다. 대신 **다시 그려지지 않는 부모(`#filter`, `#projectStatus`)에 1번만 등록**하고 `event.target.closest()`로 무엇을 눌렀는지 구분합니다. 이것을 **이벤트 위임**이라고 합니다.
+3. **목록은 `forEach`로 시작 시 한 번에 등록**합니다. 앵커 링크·폼 입력칸처럼 처음부터 있는 요소는 페이지 로드 때 1번씩만 연결합니다.
+4. 참고: 꼭 한 번만 실행되어야 하는 이벤트라면 `addEventListener('click', fn, { once: true })` 옵션을 쓰고, 더 이상 필요 없는 리스너는 `removeEventListener`로 제거할 수 있습니다.
+
+이렇게 하면 **이벤트(등록 1번) → 상태 변경 → 렌더(여러 번)**로 역할이 분리되어, 화면을 아무리 다시 그려도 리스너는 늘어나지 않습니다. React도 같은 원리로, 개발자가 직접 리스너를 쌓지 않도록 이벤트를 루트에서 한 번에 관리합니다.
 - **왜 `defer`?** `<script defer>`는 HTML을 끝까지 읽은 뒤 JS를 실행합니다. 그래서 `querySelector`가 요소를 못 찾는(null) 문제가 생기지 않습니다.
 - **`textContent` vs `innerHTML`**: 글자만 바꿀 땐 `textContent`(안전), HTML 구조를 통째로 만들 땐 `innerHTML`. 외부(API)에서 받은 글자는 `escapeHTML()`로 특수문자를 바꾼 뒤 넣어서, 이상한 코드가 실행되지 않게 했습니다.
 - **`event.preventDefault()`** 사용처
@@ -275,7 +353,7 @@ const fetchRepos = async () => {
 
 | # | 이벤트 | 상태 | 화면 변화 |
 | --- | --- | --- | --- |
-| ① | 다크 모드 버튼 click | `theme` : `'light'` ↔ `'dark'` (+ 로컬스토리지 저장) | `data-theme` 변경 → 전체 색, 아이콘(🌙/☀️) 변경 |
+| ① | 다크 모드 버튼 click | `theme` : `'light'` ↔ `'dark'` (+ 로컬스토리지 저장) | `classList.toggle('dark-mode')` → 전체 색, 아이콘(🌙/☀️) 변경 |
 | ② | 페이지 로드 / 재시도 click | `projectState.status` : loading → success / error / empty | Projects 섹션에 스피너·카드·에러·빈 메시지 중 하나 |
 | ③ | 폼 input / submit | `formErrors.name / email / message` | 에러 메시지 표시·숨김, 입력칸 빨강/초록 테두리 |
 | ④ | 필터 버튼 click | `projectState.filter` : `'All'` → `'JavaScript'` 등 | 해당 언어 카드만 표시, 선택 버튼 강조 |
@@ -285,6 +363,7 @@ const fetchRepos = async () => {
 let theme = getInitialTheme();          // 상태
 
 const renderTheme = () => {             // 상태 → 화면
+  root.classList.toggle('dark-mode', theme === 'dark'); // 클래스 토글
   root.setAttribute('data-theme', theme);
   themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
 };

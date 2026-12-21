@@ -77,7 +77,16 @@ let theme = getInitialTheme();
 
 // (3) 렌더링 함수: 상태(theme)를 보고 화면을 맞춘다
 const renderTheme = () => {
-  root.setAttribute('data-theme', theme);              // CSS의 [data-theme="dark"] 가 적용됨
+  const isDark = theme === 'dark';
+
+  // ★ 클래스 토글 방식으로 테마 전환
+  // classList.toggle('클래스', 조건) : 조건이 true면 클래스 추가, false면 제거
+  // → <html class="dark-mode"> 가 되면 CSS의 .dark-mode 변수들이 적용되어 전체 색이 바뀐다.
+  root.classList.toggle('dark-mode', isDark);
+
+  // data-theme 속성도 같이 맞춰 둔다 (과제의 [data-theme="dark"] 요구사항)
+  root.setAttribute('data-theme', theme);
+
   themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙'; // 아이콘 글자 교체
   themeToggle.setAttribute(
     'aria-label',
@@ -386,6 +395,14 @@ const fetchRepos = async () => {
 
 // 이벤트 위임: 버튼들이 나중에 새로 만들어지기 때문에,
 // 부모 요소에 이벤트를 하나만 걸고 "실제로 뭘 클릭했는지(event.target)"로 구분한다.
+//
+// ★ 왜 render 함수 안이 아니라 "여기서 딱 한 번만" 등록하나? (중복 등록 방지)
+// renderProjects()는 필터를 누를 때마다 몇 번이고 다시 실행된다.
+// 만약 그 안에서 addEventListener를 하면, 실행될 때마다 같은 리스너가 계속 쌓여서
+// 버튼 한 번 클릭에 함수가 2번, 3번... 실행되는 버그가 생긴다.
+// (또 innerHTML로 버튼을 새로 만들면 예전 버튼에 걸어둔 리스너는 버려진다.)
+// → 그래서 "다시 그려지지 않는 부모 요소(filterBox, projectStatus)"에
+//   페이지 시작 시 1번만 등록하고, 이후 새로 생긴 버튼 클릭도 이 리스너 하나가 처리한다.
 
 // 필터 버튼 클릭 → 필터 상태 변경 → 카드 목록 다시 그리기 (흐름 ④)
 filterBox.addEventListener('click', (event) => {
