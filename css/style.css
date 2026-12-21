@@ -525,9 +525,15 @@ button {
   border-radius: 8px;
 }
 
+.about__facts dd {
+  word-break: keep-all; /* 한글 단어 중간에서 줄이 꺾이지 않게 ("차량/용" 방지) */
+}
+
 .about__facts dt {
   font-weight: 700;
-  min-width: 5.5em;
+  min-width: 7em;      /* 가장 긴 라벨("마이크로디그리")에 맞춘 폭 */
+  flex-shrink: 0;      /* 좁은 화면에서도 라벨 칸이 줄어들지 않게 */
+  white-space: nowrap; /* 라벨이 두 줄로 꺾이지 않게 */
   color: var(--color-text-muted);
 }
 
